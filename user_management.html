@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #b83d6b;
+            padding: 15px 30px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            padding: 20px 30px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #333;
+        }
+
+        /* Search Bar */
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 350px;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            margin-bottom: 25px;
+        }
+
+        .filter-buttons button {
+            padding: 10px 18px;
+            margin-right: 12px;
+            border: 1px solid #b83d6b;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #fff;
+            color: #b83d6b;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .filter-buttons button.active,
+        .filter-buttons button:hover {
+            background: #b83d6b;
+            color: white;
+        }
+
+        /* User Cards Grid */
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            transition: transform 0.2s;
+        }
+
+        .user-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .user-card img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #eee;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #b83d6b;
+        }
+
+        .user-info p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-info p i {
+            color: #b83d6b;
+            width: 18px;
+        }
+
+        .no-data {
+            text-align: center;
+            font-size: 16px;
+            color: #777;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>User Management</header>
+
+    <div class="container">
+        <h1>Users</h1>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by  name...">
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="active" onclick="filterSelection(this, '')"><i class="fa fa-users"></i> All</button>
+            <button onclick="filterSelection(this, '1')"><i class="fa fa-mars"></i> Male</button>
+            <button onclick="filterSelection(this, '2')"><i class="fa fa-venus"></i> Female</button>
+        </div>
+
+        <!-- User List -->
+        <div class="user-list" id="userList"></div>
+    </div>
+
+    <script>
+        let allUsers = []; // store all fetched users
+
+        async function fetchUsers(gender = '') {
+            let url = "https://pheonixconstructions.com/Matrimony API/fetch_users.php";
+            if (gender) url += `?gender=${gender}`;
+
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+
+                const userList = document.getElementById("userList");
+                userList.innerHTML = "";
+
+                if (result.success && result.data.length > 0) {
+                    allUsers = result.data; // keep a copy of all users
+                    renderUsers(allUsers);
+                } else {
+                    userList.innerHTML = `<p class="no-data">No users found.</p>`;
+                }
+            } catch (error) {
+                console.error("Error fetching users:", error);
+            }
+        }
+
+        // Render users on screen
+        function renderUsers(users) {
+            const userList = document.getElementById("userList");
+            userList.innerHTML = "";
+
+            if (users.length === 0) {
+                userList.innerHTML = `<p class="no-data">No matching users found.</p>`;
+                return;
+            }
+
+            users.forEach(user => {
+                const userCard = document.createElement("div");
+                userCard.className = "user-card";
+
+                const imgSrc = user.profile_img && user.profile_img !== "default.jpg"
+                    ? `https://pheonixconstructions.com/assets/profile_image/${user.profile_img}`
+                    : "images/couple.png";
+
+                userCard.innerHTML = `
+          <img src="${imgSrc}" alt="${user.name}">
+          <div class="user-info">
+            <h3>${user.name} (${user.gender})</h3>
+            <p><i class="fa fa-envelope"></i>${user.email_id}</p>
+            <p><i class="fa fa-phone"></i>${user.contact_no}</p>
+            <p><i class="fa fa-map-marker-alt"></i>${user.city}, ${user.state}</p>
+            <p><i class="fa fa-birthday-cake"></i>Age: ${user.age}</p>
+          </div>
+        `;
+                userList.appendChild(userCard);
+            });
+        }
+
+        // Filter users by first letter
+        document.getElementById("searchInput").addEventListener("input", function () {
+            const query = this.value.trim().toLowerCase();
+            if (!query) {
+                renderUsers(allUsers);
+                return;
+            }
+
+            const filtered = allUsers.filter(user =>
+                user.name && user.name.toLowerCase().startsWith(query)
+            );
+            renderUsers(filtered);
+        });
+
+        // Button active state + fetch
+        function filterSelection(button, gender) {
+            document.querySelectorAll(".filter-buttons button").forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+            fetchUsers(gender);
+        }
+
+        // Load all users initially
+        fetchUsers();
+    </script>
+
+</body>
+
+</html>

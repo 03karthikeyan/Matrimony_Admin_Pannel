@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Matrimony - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="login-card">
+            <div class="image-section">
+                <img src="images/couple.png" alt="Couple making heart shape" class="couple-image">
+            </div>
+            <div class="form-section">
+                <div class="logo-section">
+                    <div class="logo">
+                        <img src="images/logo.png" alt="logo">
+                    </div>
+                    <div class="brand-info">
+                        <h1>Indian Matrimony</h1>
+                        <p>Find your perfect life partner</p>
+                    </div>
+                </div>
+
+                <div class="welcome-section">
+                    <h2>Welcome back!</h2>
+                    <p>Continue to login</p>
+                </div>
+
+                <!-- ✅ Add ID to form -->
+                <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Username</label>
+                        <input type="text" id="email" name="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#">Forget password ?</a>
+                    </div>
+
+                    <!-- ✅ Remove anchor & handle navigation in JS -->
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault(); // stop page reload
+
+            const username = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (!username || !password) {
+                alert("Please enter both username and password");
+                return;
+            }
+
+            try {
+                const response = await fetch("https://pheonixconstructions.com/Matrimony API/login_admin.php?username=" + encodeURIComponent(username) + "&password=" + encodeURIComponent(password), {
+                    method: "GET", // API looks like GET params based
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // ✅ Login success → redirect
+                    window.location.href = "dashboard.html";
+                } else {
+                    // ❌ Invalid → show alert
+                    alert(data.message || "Login failed. Try again.");
+                }
+            } catch (error) {
+                alert("Something went wrong. Please try again later.");
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+
+</html>
